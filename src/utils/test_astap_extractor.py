@@ -499,12 +499,10 @@ class AstapFUSExtractor(QMainWindow):
         try:
             # Maintain exact original folder structure: <target_dir>/fits (or <target_dir>), /csv, /png, and manifest in <target_dir>
             fits_dir = os.path.join(target_dir, "fits")
-            if not os.path.exists(fits_dir):
-                fits_dir = target_dir
-
             csv_dir = os.path.join(target_dir, "csv")
             png_dir = os.path.join(target_dir, "png")
 
+            os.makedirs(fits_dir, exist_ok=True)
             os.makedirs(csv_dir, exist_ok=True)
             os.makedirs(png_dir, exist_ok=True)
 
@@ -537,7 +535,6 @@ class AstapFUSExtractor(QMainWindow):
             tasks = []
             for row_idx, filename in enumerate(active_files):
                 img_id = os.path.splitext(filename)[0]
-                filepath = os.path.join(fits_dir, filename)
 
                 self.table.insertRow(row_idx)
                 placeholder = [
