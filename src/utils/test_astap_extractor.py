@@ -1,5 +1,5 @@
 # fits_extractor_gui.py
-# Production Star Extractor & Universal Manifest Builder [V8 MULTI-CORE / MANUAL ZERO-POINT]
+# Production Star Extractor & Universal Manifest Builder [V8.2 MULTI-CORE / MANUAL ZERO-POINT]
 
 import sys
 import os
@@ -202,7 +202,7 @@ class AstapFUSExtractor(QMainWindow):
         super().__init__()
         self.cpu_count = os.cpu_count() or 1
         self.setWindowTitle(
-            f"Aerospace ASTAP Live Extractor & Telemetry Builder [V8 MULTI-CORE ({self.cpu_count} Cores)]"
+            f"Aerospace ASTAP Live Extractor & Telemetry Builder [V8.2 MULTI-CORE ({self.cpu_count} Cores)]"
         )
         self.setGeometry(60, 40, 1420, 960)
         self.settings = QSettings("Aerospace", "ASTAPExtractor")
@@ -497,23 +497,26 @@ class AstapFUSExtractor(QMainWindow):
         )
 
         try:
-            # Maintain exact original folder structure: <target_dir>/fits (or <target_dir>), /csv, /png, and manifest in <target_dir>
+            # Maintain folder structure: <target_dir>/fits if populated, else <target_dir>; outputs in /csv, /png, and manifest in <target_dir>
             fits_dir = os.path.join(target_dir, "fits")
             csv_dir = os.path.join(target_dir, "csv")
             png_dir = os.path.join(target_dir, "png")
 
-            os.makedirs(fits_dir, exist_ok=True)
             os.makedirs(csv_dir, exist_ok=True)
             os.makedirs(png_dir, exist_ok=True)
 
-            active_files = sorted([
-                f for f in os.listdir(fits_dir)
-                if f.lower().endswith(('.fits', '.fit', '.png'))
-            ])
+            exts = ('.fits', '.fit', '.png')
+            scan_dir = (
+                fits_dir
+                if (os.path.isdir(fits_dir) and any(f.lower().endswith(exts) for f in os.listdir(fits_dir)))
+                else target_dir
+            )
+            active_files = sorted([f for f in os.listdir(scan_dir) if f.lower().endswith(exts)])
+
             if not active_files:
                 QMessageBox.information(
                     self, "No Files",
-                    f"No supported captures (.fits, .fit, .png) found in:\n{target_dir}"
+                    f"No supported captures (.fits, .fit, .png) found in:\n{scan_dir}"
                 )
                 return
 
@@ -535,6 +538,7 @@ class AstapFUSExtractor(QMainWindow):
             tasks = []
             for row_idx, filename in enumerate(active_files):
                 img_id = os.path.splitext(filename)[0]
+                filepath = os.path.join(scan_dir, filename)
 
                 self.table.insertRow(row_idx)
                 placeholder = [
